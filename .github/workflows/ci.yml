@@ -51,4 +51,5 @@ jobs:
         run: docker build -t ghcr.io/mvssaranya/flask-devops-app:latest .
 
       - name: Push Docker image to GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: docker push ghcr.io/mvssaranya/flask-devops-app:latest
