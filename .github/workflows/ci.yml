@@ -48,7 +48,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build Docker image
-        run: docker build -t flask-devops-app:latest .
+        run: docker build -t ghcr.io/mvssaranya/flask-devops-app:latest .
 
       - name: Push Docker image to GHCR
         run: docker push ghcr.io/mvssaranya/flask-devops-app:latest
