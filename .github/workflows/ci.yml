@@ -28,3 +28,14 @@ jobs:
 
       - name: Run automated tests
         run: python -m pytest -v
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t flask-devops-app:latest .
