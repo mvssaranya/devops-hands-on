@@ -53,3 +53,6 @@ jobs:
 
           echo "Checking Terraform state..."
           terraform state list
+
+          echo "Inspecting the Terraform resource..."
+          terraform state show local_file.demo
