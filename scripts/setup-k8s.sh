@@ -18,6 +18,16 @@ kubectl apply -f k8s/
 echo "Waiting for Flask Deployment..."
 kubectl rollout status deployment/flask-app --timeout=180s
 
+echo "Testing Flask application connectivity..."
+
+kubectl run curl-test \
+  --image=curlimages/curl \
+  --restart=Never \
+  --rm -i -- \
+  curl --fail --silent --show-error \
+  http://flask-service/health
+
+  
 echo "Deployment status:"
 kubectl get deployments,pods,services,ingress
 
