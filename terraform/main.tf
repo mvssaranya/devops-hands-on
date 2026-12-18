@@ -8,6 +8,6 @@ terraform {
 }
 
 resource "local_file" "demo" {
-  filename = "${path.module}/hello.txt"
-  content  = "Hello Saranya! This file was created using Terraform."
+  filename = "${path.module}/${var.filename}"
+  content  = var.file_content
 }
