@@ -8,7 +8,7 @@ on:
     branches:
       - main
 permissions:
-  contents: read
+  contents: write
   packages: write
 
 jobs:
@@ -48,8 +48,55 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build Docker image
-        run: docker build -t ghcr.io/mvssaranya/flask-devops-app:latest .
+        run: |
+          docker build \
+            -t ghcr.io/mvssaranya/flask-devops-app:${{ github.sha }} \
+            -t ghcr.io/mvssaranya/flask-devops-app:latest .
 
       - name: Push Docker image to GHCR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: docker push ghcr.io/mvssaranya/flask-devops-app:latest
+        run: |
+          docker push ghcr.io/mvssaranya/flask-devops-app:${{ github.sha }}
+          docker push ghcr.io/mvssaranya/flask-devops-app:latest
+
+      - name: Update Kubernetes image tag
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          manifest = Path("k8s/deployment.yml")
+          content = manifest.read_text()
+
+          image = f"ghcr.io/mvssaranya/flask-devops-app:{os.environ['GITHUB_SHA']}"
+
+          updated, count = re.subn(
+              r"image:\s*ghcr\.io/mvssaranya/flask-devops-app:[^\s]+",
+              f"image: {image}",
+              content
+          )
+
+          if count != 1:
+              raise SystemExit(f"Expected one image reference, found {count}")
+
+          manifest.write_text(updated)
+          print(f"Updated deployment image to {image}")
+          PY
+
+      - name: Commit and push GitOps manifest
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add k8s/deployment.yml
+
+          if git diff --cached --quiet; then
+            echo "No manifest changes"
+            exit 0
+          fi
+
+          git commit -m "chore: update deployment image [skip ci]"
+          git push origin HEAD:main
