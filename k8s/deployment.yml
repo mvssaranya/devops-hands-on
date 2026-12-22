@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
         - name: flask-container
-          image: ghcr.io/mvssaranya/flask-devops-app:latest
+          image: ghcr.io/mvssaranya/flask-devops-app:cbd0718488b0822aa680ef506f9a44765910dd4c
           imagePullPolicy: Always
 
           ports:
